@@ -1,12 +1,24 @@
 # Changelog
 
-Autopilot Jump Zero for EveJS 261018.1. Newest release first.
+Autopilot Jump Zero for EveJS 261126.2. Newest release first.
 
 Every release is a drop-in replacement for the one before it: put the folder at
 `mods\autopilotJumpZero` and run `installer\install.bat`. No vendor file is edited on disk, no
 game client installs anything, and an existing `.env` is never overwritten.
 
 ---
+
+## 1.2.5 - 2026-11-29
+
+**Compatibility only: re-checked against EveJS 261126.2.**
+
+- Both seams are still exactly one each in 261126.2: the `beyonceService.js`
+  autopilot handler and the `warpTargets.js` stargate envelope. The mod's
+  in-memory `inspect()` reports `vanilla` and the whole viability gate passes
+  against the live tree; the suite is 36/36.
+- The autopilot handler and the stargate envelope are unchanged from 261115.2.
+- `compatibility.evejsVersions` now also lists `261126.2`.
+- No behaviour change, no server source edit.
 
 ## 1.2.4 - 2026-11-17
 

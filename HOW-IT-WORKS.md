@@ -633,9 +633,9 @@ mods/autopilotJumpZero/
   lib/sourceTransforms.js   both seams, the anchors, the state machines
   lib/viability.js          independent shape checks (both files), fail-closed gate
   evejs-launcher.mod.json   EveJS Launcher manifest (schemaVersion 3, kind loader)
-  README.md                 install / configure / verify
-  HOW-IT-WORKS.md           this document
-  CHANGELOG.md              what each release contains
+  README.md                 short user guide + Discord release post
+  HOW-IT-WORKS.md           this document (agent-readable mechanics)
+  CHANGELOG.md              current release only
   LICENSE                   AGPL-3.0
   test/run.js               mechanical suite
   test/installer.js         installer round-trip tests

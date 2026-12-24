@@ -9,10 +9,10 @@
  * another mod that registered itself later.
  *
  * Usage:
- *   node uninstall.js --server "D:\eve\v261018.1"
- *   node uninstall.js --server "D:\eve\v261018.1" --dry-run
- *   node uninstall.js --server "D:\eve\v261018.1" --keep-files
- *   node uninstall.js --status --server "D:\eve\v261018.1"
+ *   node uninstall.js --server "D:\eve\v261223.2"
+ *   node uninstall.js --server "D:\eve\v261223.2" --dry-run
+ *   node uninstall.js --server "D:\eve\v261223.2" --keep-files
+ *   node uninstall.js --status --server "D:\eve\v261223.2"
  */
 
 const fs = require("node:fs");

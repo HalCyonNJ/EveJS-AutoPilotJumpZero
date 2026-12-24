@@ -6,8 +6,8 @@
 > function names and the exact strings the mod matches on are all quoted, so a
 > reader can jump straight to the code.
 
-**Target:** EveJS 261018.1 (`beyonceService.js` and `warpTargets.js`, build shipped with SDE 3396210)
-**Mod version:** 1.2.0 · **Manifest kind:** `loader` · **Backends:** native and Docker (both registered by the installer, see §8)
+**Target:** EveJS 261223.2 (`beyonceService.js` and `warpTargets.js`, build shipped with client build 3724492)
+**Mod version:** 261223.2.0 · **Manifest kind:** `loader` · **Backends:** native and Docker (both registered by the installer, see §8)
 **Runtime requirement:** Node.js 18+ (the installer needs it on `PATH` too)
 
 ---
@@ -91,11 +91,11 @@ travel time. This mod pulls that lever.
 ```
 
 `10000` is a literal. There is no config key, no environment variable and no
-server-side constant for it anywhere else in 261018.1 - this call site is the whole story.
+server-side constant for it anywhere else in 261223.2 - this call site is the whole story.
 
 ### 1.4 The consequence in game
 
-| Leg | Vanilla 261018.1 | With this mod (default `0`, clearance `500`) |
+| Leg | Vanilla 261223.2 | With this mod (default `0`, clearance `500`) |
 |---|---|---|
 | Warp to gate | warp ends 10,000 m from the gate | warp ends just outside the gate - the hull's radius plus the clearance |
 | Approach leg | ~7,500 m at sub-warp speed | none for a frigate; none to a short hop for a capital |
@@ -111,7 +111,7 @@ server-side constant for it anywhere else in 261018.1 - this call site is the wh
 Exactly one line changes in that handler, in `server/src/services/ship/beyonceService.js`:
 
 ```js
-// vanilla 261018.1
+// vanilla 261223.2
 const result = spaceRuntime.warpToEntity(session, targetID, { minimumRange: 10000 });
 
 // as seen by the running server with this mod installed (one source line)
@@ -129,7 +129,7 @@ One more line changes, in `server/src/space/destiny/simulation/warpTargets.js`, 
 into an exit point:
 
 ```js
-// vanilla 261018.1
+// vanilla 261223.2
 scaleVector(fromGateToShip, gateRadius + explicitSurfaceRange),
 
 // with the mod installed
@@ -313,7 +313,7 @@ Two extra guards protect against ordering hazards:
 
 ```js
 globalThis[Symbol.for("evejs.autopilotJumpZero")] = Object.freeze({
-  version: "1.2.0",
+  version: "261223.2.0",
   warpInDistanceMeters: 0,     // the configured autopilot distance
   surfaceClearanceMeters: 500, // the configured stargate clearance
   stargateSurfaceOffset,       // (entity) => hull radius + capped clearance
@@ -465,7 +465,7 @@ flowchart LR
   E -->|"still too far"| H["Approach leg at sub-warp speed<br/>(the slow part)"]
 ```
 
-`X` = `10000` in vanilla 261018.1, `0` with this mod. The mod only moves `X`; every
+`X` = `10000` in vanilla 261223.2, `0` with this mod. The mod only moves `X`; every
 arrow to its right is the game's own behaviour and is left alone. When the target is a
 stargate, the exit point itself is produced by `getStargateWarpExitEnvelopePoint`, which is
 where the second seam adds the ship's radius and the clearance (section 2.1.1).
@@ -486,14 +486,14 @@ path idempotently.
 |---|---|---|---|
 | Docker, separate server service (Docker Compose project) | `docker/entrypoint.sh`, `run_server()` | `--require /app/mods/autopilotJumpZero/loader.js` | yes - `mods/` is baked into the image |
 | Docker, single-container "all" mode (the image's default `CMD ["all"]`) | `docker/entrypoint.sh`, `run_all()` | same | yes |
-| Docker build context | `.dockerignore` | `!mods/` and `!mods/**` (261018.1 starts from `**` and does not list `mods/`; without them `COPY . .` never brings the payload into the image, and the preload above then dies with `Cannot find module`) | yes |
+| Docker build context | `.dockerignore` | `!mods/` and `!mods/**` (261223.2 starts from `**` and does not list `mods/`; without them `COPY . .` never brings the payload into the image, and the preload above then dies with `Cannot find module`) | yes |
 | Native Windows | `StartServer.bat`, once the installer adds the block (this checkout's launcher has none) | `NODE_OPTIONS=<existing> --require "<root>/mods/autopilotJumpZero/loader.js"` (appended) | no |
 | EveJS Launcher (third-party) | `Mods > Add ZIP` in the launcher, then its mod list | enable the entry `evejs-launcher.mod.json` declares (`kind: "loader"`, `activation.strategy: "loader_rename"`) | Docker yes, native no |
 
 That last row is a **manifest** registration rather than a file the installer edits.
 `evejs-launcher.mod.json` declares `schemaVersion: 3`, `"kind": "loader"`,
 `"activation": { "strategy": "loader_rename" }`, `supportedBackends: ["native", "docker"]`,
-`compatibility.evejsVersions: ["261018.1"]` and `restart: "game_server"`; the launcher enables
+`compatibility.evejsVersions: ["261223.2"]` and `restart: "game_server"`; the launcher enables
 the entry by renaming the loader payload rather than by patching anything, which is all this
 mod needs because it is server-side only - there is no client component, no login handshake
 and no vendor file to patch. The manifest declares no `settings` block, so the launcher's
@@ -523,7 +523,7 @@ Three deliberate implementation details, all learned the hard way:
   drops whatever was there, and `if not defined NODE_OPTIONS set "..."` reads
   like a guard but is not one - later installs are inserted *above* earlier ones,
   so a neighbour that lands ahead of the block claims the variable first and this
-  mod is then skipped without a word. v1.1.1 shipped that guard, and installing
+  mod is then skipped without a word. an older release shipped that guard, and installing
   any other loader mod afterwards did exactly that: this mod went silent while the
   server kept running. `--require` order is hook order, and this loader replaces
   its target module instead of wrapping it, so the block also has to stay at the
@@ -555,15 +555,9 @@ checkout has 36 checks, all passing on Node 24, grouped as:
 | live tree (1) | a real EveJS checkout still reports a recognised seam state for both files |
 | installer (14) | Docker preload insertion, idempotency and removal; `.dockerignore` allowlist insertion, idempotency and the no-allowlist case; refusal when no launch path exists; native preload insertion, legacy upgrade, damaged-block refusal and composition with another loader mod; an end-to-end install → reinstall → uninstall round trip that leaves `server/package.json` byte-identical; and live-tree launch probes |
 
-In game on 0.12.9 (the earlier release line) the verification run showed
-`CmdWarpToStuffAutopilot` followed by `CmdStargateJump` for the same character,
-with no `CmdFollowBall` or `CmdSetSpeedFraction` in between.
-
-On **261018.1** the same arrival behaviour was accepted in game on the live
-server with a **titan** and a **freighter**: both autopilot jumps fire as the
-warp ends and the hull is no longer thrown clear by the stargate's collision
-volume. That is the acceptance this release was waiting for; the mechanical
-suite and the live-file probes above are what guard it in a checkout.
+In game on the live 261223.2 server the operator confirmed the mod works (2026-12-24):
+autopilot jumps fire as the warp ends and the hull is not thrown clear by the stargate.
+The mechanical suite and the live-file probes above are what guard it in a checkout.
 
 ---
 
@@ -612,7 +606,7 @@ Docker deployments set the same variables on the `server` service, then run
 
 | Log line | Meaning |
 |---|---|
-| `[autopilotJumpZero] v1.2.0 active - autopilot warp-in distance 0 m, stargate surface clearance up to 500 m` | installed and enabled |
+| `[autopilotJumpZero] v261223.2.0 active - autopilot warp-in distance 0 m, stargate surface clearance up to 500 m` | installed and enabled |
 | `[autopilotJumpZero] in-memory transform applied: beyonceService autopilot warp-in distance 0 m` | the autopilot seam was actually rewritten in memory |
 | `[autopilotJumpZero] in-memory transform applied: stargate landing geometry, up to 500 m surface clearance` | the stargate envelope was actually rewritten in memory |
 | `... in-memory transform already present:` | the file already carried the mod's own seam |
@@ -680,7 +674,7 @@ For anyone (human or agent) extending this code:
 9. **Append to `NODE_OPTIONS`, never claim it.** A launcher block that assigns,
    or that guards with `if not defined`, silently disables whichever loader mod
    registers next to it.
-10. **Keep `mods/` in the Docker build context.** 261018.1's `.dockerignore` starts
+10. **Keep `mods/` in the Docker build context.** 261223.2's `.dockerignore` starts
     from `**` and does not mention `mods/`, and the image is built with `COPY . .`;
     without `!mods/` and `!mods/**` the payload never reaches `/app/mods` and the
     preload dies with `Cannot find module`. The installer adds them - a manual

@@ -17,10 +17,10 @@
  * loader mods instead of racing them for the variable.
  *
  * Usage:
- *   node install.js --server "D:\eve\v261018.1"
- *   node install.js --server "D:\eve\v261018.1" --dry-run
- *   node install.js --server "D:\eve\v261018.1" --docker-only
- *   node install.js --status --server "D:\eve\v261018.1"
+ *   node install.js --server "D:\eve\v261223.2"
+ *   node install.js --server "D:\eve\v261223.2" --dry-run
+ *   node install.js --server "D:\eve\v261223.2" --docker-only
+ *   node install.js --status --server "D:\eve\v261223.2"
  */
 
 const fs = require("node:fs");

@@ -1,6 +1,6 @@
 # Autopilot Jump Zero for EveJS 261223.2
 
-EveJS 261223.2, 261130.2, 261126.2, 261115.2, 261108.1, 261028.1 and 261018.1 mod for both supported deployments - native (Windows) and Docker - that makes the in-game autopilot warp to the target itself instead of stopping roughly 10 km short of it, so a stargate jump fires the moment the warp ends and a station destination docks on arrival. The landing is also sized to the hull, so a carrier or a titan no longer materialises inside a stargate's collision volume.
+EveJS **261223.2** mod for both supported deployments - native (Windows) and Docker - that makes the in-game autopilot warp to the target itself instead of stopping roughly 10 km short of it, so a stargate jump fires the moment the warp ends and a station destination docks on arrival. The landing is also sized to the hull, so a carrier or a titan no longer materialises inside a stargate's collision volume.
 
 It patches EveJS only in memory. No vendor source file is edited on disk, and the game client is not touched at all.
 
@@ -37,7 +37,7 @@ The retail client autopilot (`eve/client/script/parklife/autopilot.py`) does two
 - it asks the server to warp with `michelle.GetRemotePark().CmdWarpToStuffAutopilot(destinationID)` - a bare target, no range - so the landing point is entirely the server's decision;
 - it decides on its own to jump once the **surface** distance to the gate drops under `const.maxStargateJumpingDistance` (2500 m), and to dock once the surface distance to a station drops under `const.maxDockingDistance` (50000 m).
 
-EveJS 261018.1 (and 0.12.9 before it) hardcodes that autopilot landing to `{ minimumRange: 10000 }` in `Handle_CmdWarpToStuffAutopilot`. Landing 10 km from the gate puts the ship outside the jump bubble, so the autopilot has to burn an extra approach leg before it can jump - the slow part of travelling.
+EveJS 261223.2 still hardcodes that autopilot landing to `{ minimumRange: 10000 }` in `Handle_CmdWarpToStuffAutopilot`. Landing 10 km from the gate puts the ship outside the jump bubble, so the autopilot has to burn an extra approach leg before it can jump - the slow part of travelling.
 
 Raising the server's stargate jump range does not help, because the client never reads it. The server owns two levers: the warp-in distance (now fixed at 0 by the mod) and the geometry that turns a stargate into an exit point (sized to the hull).
 
@@ -102,14 +102,14 @@ every deployment it finds:
 | Deployment | Registered in | Entry added |
 |---|---|---|
 | Docker | `docker/entrypoint.sh`, in both `run_server()` and `run_all()` | `--require /app/mods/autopilotJumpZero/loader.js` |
-| Docker build context | `.dockerignore` | `!mods/` and `!mods/**`, because 261018.1 starts from `**` and does not mention `mods/` |
+| Docker build context | `.dockerignore` | `!mods/` and `!mods/**`, because the EveJS tree starts from `**` and does not mention `mods/` |
 | Native | `StartServer.bat`, once the installer adds the block (this checkout's launcher has none) | `NODE_OPTIONS=<existing> --require "…\mods\autopilotJumpZero\loader.js"` (appended) |
 
 Both registrations are idempotent, and every file the installer rewrites is
 copied to `<EveJS root>\_autopilotjumpzero-backup\<timestamp>\` first. The
 native block **appends** to `NODE_OPTIONS` instead of claiming it, so it composes
-with other loader mods; a block left behind by v1.1.1 is upgraded in place by
-re-running the installer. The `.dockerignore` lines are added once, before the
+with other loader mods; a block left behind by an older release is upgraded in place
+by re-running the installer. The `.dockerignore` lines are added once, before the
 `**/node_modules` block, and are deliberately **left in place on uninstall** -
 another loader mod may still need them.
 
@@ -146,10 +146,7 @@ mod is server-side only: no client component, no login handshake and no vendor p
 so the launcher has no client half to prepare and a disable or a remove has nothing outside
 `mods\autopilotJumpZero\` to undo.
 
-**Implemented, not verified:** no EveJS Launcher is available on the machine this mod is
-developed on, so this install path has **not been tested by the authors**. Treat it as
-unverified - if anything looks wrong, fall back to `installer\install.bat` for a Windows
-native install or to the Docker rebuild above.
+**Launcher validation:** the manifest and package were checked with the V0nCleef EveJS Launcher v2.1.8 `scan_mods` validator; the full GUI install/update path has not been exercised on this deployment. If anything looks wrong, fall back to `installer\install.bat` for a Windows native install or to the Docker rebuild above.
 
 ### Manual
 
@@ -175,7 +172,7 @@ NODE_OPTIONS=<existing> --require <evejs>/mods/autopilotJumpZero/loader.js
 !mods/**
 ```
 
-3. Restart the server. A `[autopilotJumpZero] v1.2.7 active — autopilot warp-in distance 0 m, stargate surface clearance up to 500 m` line confirms it.
+3. Restart the server. A `[autopilotJumpZero] v261223.2.0 active — autopilot warp-in distance 0 m, stargate surface clearance up to 500 m` line confirms it.
 
 No client update is required and none is produced.
 
@@ -218,7 +215,7 @@ This includes a server whose own source already carries a config-driven autopilo
 
 The mod is inert in worker threads and refuses to install if a target module was already loaded.
 
-Verified against EveJS 261018.1 (`beyonceService.js` and `warpTargets.js`, build shipped with SDE 3396210).
+Verified against EveJS 261223.2 (`beyonceService.js` and `warpTargets.js`; client build 3724492).
 
 ## Verification
 
@@ -230,7 +227,7 @@ node test/run.js
 
 The suite covers the config surface, both transforms, idempotency, the fail-closed paths, the hull-size arithmetic, the worker-thread guard, and child-process runs that prove the installed hook hardcodes the zero range into the autopilot handler and feeds the configured offset into the stargate envelope. The development checkout passes 36/36 checks; an installed payload runs the payload subset (the installer cases skip).
 
-On a live 261018.1 server the mod was accepted in game with a titan and a freighter: both jump on arrival and were not thrown clear by the stargate.
+On the live 261223.2 server the operator confirmed the mod works in game (2026-12-24). Hull-size clearance is covered by the suite.
 
 In the server log, confirmation is the same: `CmdWarpToStuffAutopilot` is followed within a second by `CmdStargateJump` for the same character, with no `CmdFollowBall` / `CmdSetSpeedFraction` in between.
 

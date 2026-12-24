@@ -1,4 +1,4 @@
-# Autopilot Jump Zero v1.2.1 - Installer
+# Autopilot Jump Zero v261223.2.0 - Installer
 
 Makes the EveJS autopilot warp to the target itself instead of stopping about
 10 km short, so a stargate jump fires the moment the warp ends and a station
@@ -14,7 +14,7 @@ mechanism.
 
 ## Requirements
 
-- EveJS 261018.1 (native Windows install, or the Docker Compose project).
+- EveJS 261223.2 (native Windows install, or the Docker Compose project).
 - Node.js 18 or newer on `PATH` to run the installer.
 
 ## Install
@@ -33,7 +33,7 @@ and then registers the preload in every deployment it finds:
 | Deployment | Registered in | Entry added |
 |---|---|---|
 | Docker | `docker/entrypoint.sh` | `--require /app/mods/autopilotJumpZero/loader.js` |
-| Docker build context | `.dockerignore` | `!mods/` and `!mods/**`, because 261018.1's allowlist does not mention `mods/` |
+| Docker build context | `.dockerignore` | `!mods/` and `!mods/**`, because 261223.2's allowlist does not mention `mods/` |
 | Native | `StartServer.bat` | `NODE_OPTIONS=<existing> --require "…\mods\autopilotJumpZero\loader.js"` (appended) |
 
 Both registrations are idempotent, so running the installer twice changes
@@ -90,10 +90,10 @@ Three details here are deliberate:
   still empty. Two simpler forms are both wrong: assigning drops whatever was
   there, and `if not defined NODE_OPTIONS set "..."` drops whichever mod
   registers second - and since a later install is inserted above an earlier one,
-  "second" is the mod that was already installed. v1.1.1 shipped that guard form,
+  "second" is the mod that was already installed. An older release shipped that guard form,
   so installing any other loader mod afterwards silenced this one. A block left
-  by v1.1.1 is rewritten in place when you re-run the installer, and `--status`
-  reports it as `registered (legacy form)` until then.
+  by that older form is rewritten in place when you re-run the installer, and
+  `--status` reports it as `registered (legacy form)` until then.
 
 An `NODE_OPTIONS` you set yourself is respected, and the block does nothing if
 the loader is not where it expects to be. Starting the server some other way
@@ -113,7 +113,7 @@ docker compose build
 docker compose up -d --no-deps server
 ```
 
-The same step also adds `!mods/` and `!mods/**` to `.dockerignore`. EveJS 261018.1
+The same step also adds `!mods/` and `!mods/**` to `.dockerignore`. EveJS 261223.2
 builds its `.dockerignore` as `**` plus an allowlist that does not mention
 `mods/`, and the image is built with `COPY . .`; without those two lines the
 payload never reaches `/app/mods`, and the preload fails at startup with
@@ -125,7 +125,7 @@ block, and are left in place if the mod is uninstalled later.
 The server prints one line per launch:
 
 ```text
-[autopilotJumpZero] v1.2.1 active - autopilot warp-in distance 0 m, stargate surface clearance up to 500 m
+[autopilotJumpZero] v261223.2.0 active - autopilot warp-in distance 0 m, stargate surface clearance up to 500 m
 [autopilotJumpZero] in-memory transform applied: beyonceService autopilot warp-in distance 0 m
 [autopilotJumpZero] in-memory transform applied: stargate landing geometry, up to 500 m surface clearance
 ```
